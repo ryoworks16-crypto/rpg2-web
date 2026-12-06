@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0c1a2b">
+<title>パタヤ日帰りマップ</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&family=Sarabun:wght@600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 夜の街で片手で使う、迷わせない道案内アプリ
+   IDEA: 乗車券とバス停の行き先板。今やることが一枚の大きなカードに出る
+   PICTURE: 画面上半分の地図（ピン・経路・現在地・次の目的地への矢印）
+   COLOUR and TYPE: 夜の海の紺、ソンテウの青、黄色アクセント / Zen Kaku Gothic New + Sarabun
+   LAYOUT: 上に地図、下に今のカード、最下部にタブ */
+:root{color-scheme:dark;--bg:#0c1a2b;--card:#13263d;--line:#24405f;--ink:#eef3f8;--mute:#9fb3c8;--acc:#ffd23f;--blue:#3fa9f5;--red:#ff6b5e;--safe-b:env(safe-area-inset-bottom,0px);--safe-t:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Zen Kaku Gothic New",system-ui,sans-serif;overflow:hidden;display:flex;flex-direction:column}
+#mapbox{position:relative;flex:0 0 44vh;padding-top:var(--safe-t);background:#0a1624}
+#map{position:absolute;inset:var(--safe-t) 0 0 0;background:#0a1624}
+.leaflet-container{background:#0a1624;font-family:inherit}
+.chip{position:absolute;z-index:500;left:10px;top:calc(var(--safe-t) + 10px);background:rgba(12,26,43,.92);border:1px solid var(--line);border-radius:12px;padding:6px 10px;font-size:13px;max-width:62%}
+.mbtn{position:absolute;z-index:500;right:10px;width:60px;height:48px;border-radius:14px;border:1px solid var(--line);background:rgba(12,26,43,.94);color:var(--ink);font:700 12px inherit;font-family:inherit;cursor:pointer}
+#bMe{top:calc(var(--safe-t) + 10px)}#bAll{top:calc(var(--safe-t) + 66px)}
+.pin{width:30px;height:30px;border-radius:50%;background:#13263d;border:2.5px solid var(--acc);color:var(--acc);font:900 14px/25px sans-serif;text-align:center;box-shadow:0 2px 6px #0008}
+.pin.on{background:var(--acc);color:#14202e;transform:scale(1.2)}
+.me{width:20px;height:20px;border-radius:50%;background:var(--red);border:3px solid #fff;box-shadow:0 0 0 6px rgba(255,107,94,.3)}
+.lbl{background:rgba(12,26,43,.9);color:#fff;border:0;border-radius:8px;font-size:12px;padding:2px 6px;box-shadow:none}
+.lbl:before{display:none}
+main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px 14px calc(84px + var(--safe-b))}
+.view{display:none}.view.on{display:block}
+.head{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;color:var(--mute)}
+.clock{font-variant-numeric:tabular-nums;font-weight:700;color:var(--ink)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px;margin:10px 0}
+.card.cur{border:2px solid var(--acc)}
+.t{display:flex;gap:10px;align-items:baseline}
+.time{font-size:22px;font-weight:900;color:var(--acc);white-space:nowrap;font-variant-numeric:tabular-nums}
+.pl{font-size:19px;font-weight:900;line-height:1.3}
+.go{display:flex;gap:10px;align-items:center;margin:10px 0;padding:10px 12px;background:#0c1a2b;border-radius:14px}
+.arrow{flex:none;width:52px;height:52px;border-radius:50%;background:var(--blue);display:grid;place-items:center;transition:transform .4s}
+.arrow svg{width:28px;height:28px}
+.dist{font-size:26px;font-weight:900;font-variant-numeric:tabular-nums;line-height:1.1}
+.dsub{font-size:13px;color:var(--mute)}
+.how{margin:8px 0}.how b{color:var(--blue)}
+.fare{display:inline-block;background:#0c1a2b;border:1px solid var(--line);border-radius:999px;padding:3px 12px;font-size:15px;font-weight:700;white-space:nowrap;margin:2px 4px 2px 0}
+.say{display:block;width:100%;text-align:left;background:#0c1a2b;border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:8px 0;color:var(--ink);font-family:inherit;cursor:pointer}
+.say .th{font-family:Sarabun,sans-serif;font-size:22px;line-height:1.3}
+.say .kana{color:var(--acc);font-weight:700}
+.say .ja{color:var(--mute);font-size:13px}
+.note{font-size:13px;color:var(--mute);margin:8px 0 0}.warn{color:var(--red);font-weight:700}
+.nav{display:flex;gap:8px;margin-top:12px}
+.btn{flex:1;display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 12px;border-radius:14px;font:900 16px inherit;font-family:inherit;text-decoration:none;border:0;cursor:pointer;text-align:center}
+.b1{background:var(--acc);color:#14202e}.b2{background:var(--blue);color:#06121f}.b3{background:transparent;color:var(--ink);border:1.5px solid var(--line);flex:0 0 auto}
+.btn:focus-visible,.say:focus-visible,.tab:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.mini{display:flex;gap:10px;align-items:center;width:100%;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:8px 0;color:var(--ink);font-family:inherit;text-align:left;cursor:pointer}
+.mini.on{border-color:var(--acc)}.mini.done{opacity:.5}
+.mini .time{font-size:17px}.mini .pl{font-size:15px;font-weight:700}
+.mini .f{margin-left:auto;font-size:13px;color:var(--mute);white-space:nowrap}
+table{width:100%;border-collapse:collapse;font-size:15px}td{padding:10px 4px;border-bottom:1px solid var(--line)}
+td:last-child{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}tr:last-child td{font-weight:900;color:var(--acc);border:0}
+h2{font-size:18px;margin:14px 0 4px}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:600;display:grid;grid-template-columns:repeat(4,1fr);background:#08131f;border-top:1px solid var(--line);padding-bottom:var(--safe-b)}
+.tab{min-height:60px;background:none;border:0;color:var(--mute);font:700 13px inherit;font-family:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.tab svg{width:22px;height:22px}.tab.on{color:var(--acc)}
+#zoom{position:fixed;inset:0;background:#fff;color:#000;display:none;flex-direction:column;justify-content:center;align-items:center;padding:24px;text-align:center;z-index:900;cursor:pointer}
+#zoom .th{font-family:Sarabun,sans-serif;font-size:clamp(40px,12vw,84px);line-height:1.25}
+#zoom .kana{font-size:22px;margin-top:16px;font-weight:700}#zoom .ja{font-size:16px;color:#555;margin-top:6px}
+#zoom .x{position:absolute;top:calc(var(--safe-t) + 14px);right:18px;font-size:15px;color:#555}
+#toast{position:fixed;left:50%;bottom:calc(76px + var(--safe-b));transform:translateX(-50%);z-index:700;background:var(--acc);color:#14202e;font-weight:900;padding:12px 16px;border-radius:14px;display:none;width:min(92vw,420px);text-align:center;cursor:pointer}
+@media(min-width:900px){body{flex-direction:row}#mapbox{flex:1 1 60%;height:100%}main{flex:0 0 420px;height:100%}.tabs{left:auto;width:420px}}
+</style>
+</head>
+<body>
+<div id="mapbox">
+  <div id="map" role="application" aria-label="地図"></div>
+  <div class="chip" id="chip">現在地：取得中…</div>
+  <button class="mbtn" id="bMe" aria-label="現在地に移動">現在地</button>
+  <button class="mbtn" id="bAll" aria-label="全体を表示">全体</button>
+</div>
+<main>
+  <section class="view on" id="v-now"></section>
+  <section class="view" id="v-list"></section>
+  <section class="view" id="v-phr"></section>
+  <section class="view" id="v-money"></section>
+</main>
+<nav class="tabs">
+  <button class="tab on" data-v="now"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="10" r="3"/><path d="M12 21s7-6 7-11a7 7 0 1 0-14 0c0 5 7 11 7 11z"/></svg>今やること</button>
+  <button class="tab" data-v="list"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>時刻表</button>
+  <button class="tab" data-v="phr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16v11H9l-5 4z"/></svg>タイ語</button>
+  <button class="tab" data-v="money"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/></svg>予算</button>
+</nav>
+<div id="toast" role="status"></div>
+<div id="zoom" role="dialog" aria-label="タイ語を大きく表示"><span class="x">タップで閉じる</span><div class="th"></div><div class="kana"></div><div class="ja"></div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+{
+const S=[
+ {t:'16:30',pl:'ロビンソン・シラチャ前でバスに乗る',short:'ロビンソン前',lat:13.1690,lng:100.9310,q:'Robinson Sriracha',
+  how:'ロビンソン前のスクンビット通り<b>南行き車線</b>（パタヤ方面）で、パタヤ行きの<b>バス／ロットゥー（ミニバン）</b>に手を挙げて乗る。所要 約1時間〜1時間15分。',
+  fares:['50〜60B'],say:[['ไปพัทยาไหมครับ','パイ・パッタヤー・マイ・クラップ','パタヤに行きますか？'],['ลงพัทยาเหนือครับ','ロン・パッタヤー・ヌア・クラップ','パタヤ・ヌアで降ります（乗る時に伝える）']],
+  note:'料金は車内か降車時に。20B・100B札を用意。'},
+ {t:'17:45',pl:'パタヤ・ヌア交差点で降りる',short:'パタヤ・ヌア交差点',lat:12.9528,lng:100.9095,q:'12.9528,100.9095',
+  how:'スクンビット通りと<b>ノースパタヤ通りの大きな交差点</b>で降車。地図の赤い点がこのピンに近づいたら運転手にもう一度伝える。',
+  fares:['—'],say:[['ลงพัทยาเหนือครับ','ロン・パッタヤー・ヌア・クラップ','パタヤ・ヌアで降ります'],['จอดตรงนี้ครับ','ジョート・トロン・ニー・クラップ','ここで停めてください']],
+  note:'交差点のピンは目安（数百mずれる可能性あり）。'},
+ {t:'18:00',pl:'ソンテウでナイトバザールへ',short:'ナイトバザール',lat:12.9370,lng:100.8858,q:'Pattaya Night Bazaar',
+  how:'交差点から海方向（西）へ行く<b>青いソンテウ</b>に乗り、ビーチロードを南下。セントラル付近で<b>天井のブザー</b>を押して降り、セカンドロード側へ徒歩数分。降りてから助手席の窓越しに払う。',
+  fares:['ソンテウ 10〜20B','買い物は値切る'],say:[['ไปไนท์บาซาร์ครับ','パイ・ナイ・バーサー・クラップ','ナイトバザールへ'],['เท่าไหร่ครับ','タオライ・クラップ','いくら？'],['ลดได้ไหมครับ','ロット・ダイ・マイ・クラップ','まけてもらえる？']],
+  note:'<span class="warn">注意</span> セカンドロードは中心部で北行き一方通行なので、南下はビーチロード経由。値切りは提示額の6〜7割から。最近は閑散・一部休業との口コミも。'},
+ {t:'19:30',pl:'セントラル周辺でハンバーガー',short:'セントラル',lat:12.9349,lng:100.8830,q:'Central Festival Pattaya Beach',
+  how:'ナイトバザールから<b>徒歩</b>5〜10分。ビーチロード沿いのセントラル・フェスティバル館内や周辺に店が多い。',
+  fares:['200〜400B'],say:[['เช็คบิลครับ','チェック・ビン・クラップ','お会計お願いします'],['ห้องน้ำอยู่ที่ไหนครับ','ホンナーム・ユー・ティーナイ・クラップ','トイレはどこ？']],note:''},
+ {t:'21:00',pl:'ソイ6へ',short:'ソイ6',lat:12.9452,lng:100.8865,q:'Soi 6 Pattaya',
+  how:'セカンドロードで<b>北行きのソンテウ</b>に乗り、ソイ6の角でブザー。歩くなら約1.3km・20分。',
+  fares:['ソンテウ 10B'],say:[['ไปซอยหกครับ','パイ・ソイ・ホック・クラップ','ソイ6へ'],['จอดตรงนี้ครับ','ジョート・トロン・ニー・クラップ','ここで停めて']],
+  note:'飲み物はメニューで値段を確認してから。伝票はその都度チェック。'},
+ {t:'22:30',pl:'ウォーキングストリートへ',short:'ウォーキングストリート',lat:12.9268,lng:100.8728,q:'Walking Street Pattaya',
+  how:'ソイ6のビーチロード側に出て<b>南行きのソンテウ</b>へ。終点付近（サウスパタヤ通りの角）で降りれば入口すぐ。10〜15分。',
+  fares:['ソンテウ 10〜20B'],say:[['ไปวอล์คกิ้งสตรีทครับ','パイ・ウォーキン・ストリート・クラップ','ウォーキングストリートへ']],
+  note:'人混みではスマホと財布を前ポケットに。'},
+ {t:'00:30',pl:'Boltでシラチャへ帰る',short:'Bolt乗り場',lat:12.9282,lng:100.8770,q:'Walking Street Pattaya',
+  how:'ウォーキングストリートの<b>北側入口（ビーチロード側）</b>から少し離れた、車が停めやすい場所でBoltを呼ぶ。行き先はホテル名。45〜60分。',
+  fares:['約700B'],say:[['ไปศรีราชาครับ','パイ・シーラーチャー・クラップ','シラチャまで'],['ผมรออยู่หน้าเซเว่นครับ','ポム・ロー・ユー・ナー・セーウェン・クラップ','セブンの前で待ってます']],
+  note:'車両ナンバーをアプリで確認してから乗る。'}
+];
+const P=[['ขอบคุณครับ','コップクン・クラップ','ありがとう'],['ไม่เป็นไรครับ','マイ・ペン・ライ・クラップ','大丈夫／いりません'],['แพงไปครับ','ペーン・パイ・クラップ','高すぎます'],['เท่าไหร่ครับ','タオライ・クラップ','いくら？'],['ลดได้ไหมครับ','ロット・ダイ・マイ・クラップ','まけて'],['จอดตรงนี้ครับ','ジョート・トロン・ニー・クラップ','ここで停めて'],['ไม่ใช่ครับ','マイ・チャイ・クラップ','違います'],['ช่วยด้วยครับ','チュアイ・ドゥアイ・クラップ','助けて']];
+const M=[['バス／ロットゥー',60],['ソンテウ 3回',40],['夕食',300],['Bolt（帰り）',700]];
+const ROADS=[[[12.9505,100.8840],[12.9420,100.8820],[12.9350,100.8820],[12.9290,100.8770],[12.9255,100.8720]],[[12.9510,100.8895],[12.9440,100.8875],[12.9360,100.8855],[12.9290,100.8800]],[[12.9580,100.9115],[12.9450,100.9100],[12.9300,100.9080]],[[12.9505,100.8845],[12.9520,100.8960],[12.9528,100.9095]],[[12.9365,100.8820],[12.9362,100.9085]],[[12.9285,100.8770],[12.9275,100.9075]]];
+const $=id=>document.getElementById(id);
+const sayBtn=p=>`<button class="say" data-p="${P.concat(...S.map(s=>s.say)).findIndex(x=>x[0]===p[0])}"><div class="th">${p[0]}</div><div class="kana">${p[1]}</div><div class="ja">${p[2]}</div></button>`;
+const ALLP=P.concat(...S.map(s=>s.say));
+const thNow=()=>new Date(Date.now()+7*3600e3);
+const nowMin=()=>{const d=thNow();let n=d.getUTCHours()*60+d.getUTCMinutes();return n<300?n+1440:n};
+const toMin=t=>{let[h,m]=t.split(':').map(Number);if(h<5)h+=24;return h*60+m};
+const byTime=()=>{let i=0;S.forEach((s,k)=>{if(nowMin()>=toMin(s.t))i=k});return i};
+let cur,manual=false;
+try{const v=JSON.parse(localStorage.getItem('pty-step')||'null');if(v&&v.day===thNow().toISOString().slice(0,10)){cur=v.i;manual=true}}catch(e){}
+if(cur==null)cur=byTime();
+const save=()=>{try{localStorage.setItem('pty-step',JSON.stringify({i:cur,day:thNow().toISOString().slice(0,10)}))}catch(e){}};
+let me=null,acc=0;
+const hav=(a,b)=>{const R=6371e3,r=x=>x*Math.PI/180,dl=r(b[0]-a[0]),dn=r(b[1]-a[1]);const h=Math.sin(dl/2)**2+Math.cos(r(a[0]))*Math.cos(r(b[0]))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h))};
+const brg=(a,b)=>{const r=x=>x*Math.PI/180,y=Math.sin(r(b[1]-a[1]))*Math.cos(r(b[0])),x=Math.cos(r(a[0]))*Math.sin(r(b[0]))-Math.sin(r(a[0]))*Math.cos(r(b[0]))*Math.cos(r(b[1]-a[1]));return(Math.atan2(y,x)*180/Math.PI+360)%360};
+const fmtD=m=>m<1000?Math.round(m/10)*10+'m':(m/1000).toFixed(m<10000?1:0)+'km';
+const dirJ=b=>['北','北東','東','南東','南','南西','西','北西'][Math.round(b/45)%8];
+
+// 地図
+const map=L.map('map',{zoomControl:false,attributionControl:true}).setView([12.940,100.890],14);
+let tileFail=0,roadLayer=null;
+const tl=L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',{maxZoom:19,subdomains:'abcd',attribution:'© OpenStreetMap © CARTO'}).addTo(map);
+tl.on('tileerror',()=>{if(++tileFail===3&&!roadLayer){roadLayer=L.layerGroup(ROADS.map(r=>L.polyline(r,{color:'#3a5f86',weight:4}))).addTo(map);$('chip').dataset.fb='1';chip()}});
+const route=L.polyline(S.map(s=>[s.lat,s.lng]),{color:'#ffd23f',weight:3,dashArray:'6 8',opacity:.9}).addTo(map);
+const marks=S.map((s,k)=>L.marker([s.lat,s.lng],{icon:L.divIcon({className:'',html:`<div class="pin">${k+1}</div>`,iconSize:[30,30],iconAnchor:[15,15]})}).addTo(map).bindTooltip(s.short,{permanent:true,direction:'right',offset:[16,0],className:'lbl'}).on('click',()=>{cur=k;manual=true;save();show('now');render(true)}));
+let meM=null,meC=null,line=null;
+function drawMe(){if(!me)return;if(!meM){meM=L.marker(me,{icon:L.divIcon({className:'',html:'<div class="me"></div>',iconSize:[20,20],iconAnchor:[10,10]}),zIndexOffset:1000}).addTo(map);meC=L.circle(me,{radius:acc,color:'#ff6b5e',weight:1,fillOpacity:.08}).addTo(map)}else{meM.setLatLng(me);meC.setLatLng(me).setRadius(acc)}
+ const s=S[cur];if(line)line.setLatLngs([me,[s.lat,s.lng]]);else line=L.polyline([me,[s.lat,s.lng]],{color:'#ff6b5e',weight:2,dashArray:'2 6'}).addTo(map)}
+function chip(){const c=$('chip');if(me){c.textContent=`現在地 OK（±${Math.round(acc)}m）`+(c.dataset.fb?'・地図は簡易表示':'')}else if(c.dataset.err){c.textContent='現在地が使えません。下の「Googleマップ」ボタンで確認を'}else c.textContent='現在地：取得中…'}
+function focus(){const s=S[cur];if(me&&hav(me,[s.lat,s.lng])<20000)map.fitBounds(L.latLngBounds([me,[s.lat,s.lng]]).pad(.3),{maxZoom:17});else if(cur===0)map.setView([s.lat,s.lng],15);else map.setView([s.lat,s.lng],16)}
+$('bMe').onclick=()=>{if(me)map.setView(me,17);else toast('現在地がまだ取れていません')};
+$('bAll').onclick=()=>map.fitBounds(L.latLngBounds(S.slice(1).map(s=>[s.lat,s.lng])).pad(.15));
+
+// 画面
+function goBox(){const s=S[cur];if(!me)return `<div class="go"><div class="arrow" style="background:#24405f"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5"><circle cx="12" cy="12" r="4"/></svg></div><div><div class="dist" style="font-size:17px">${$('chip').dataset.err?'この画面では現在地が使えません':'現在地を待っています'}</div><div class="dsub">位置情報を許可してください。だめなら「Googleマップでナビ」へ</div></div></div>`;
+ const d=hav(me,[s.lat,s.lng]),b=brg(me,[s.lat,s.lng]);
+ return `<div class="go"><div class="arrow" style="transform:rotate(${b.toFixed(0)}deg)"><svg viewBox="0 0 24 24" fill="#06121f"><path d="M12 2l7 18-7-4-7 4z"/></svg></div><div><div class="dist">あと ${fmtD(d)}</div><div class="dsub">${dirJ(b)}の方向（地図の上が北）${d<150?' ・ <b style="color:var(--acc)">もうすぐ到着</b>':''}</div></div></div>`}
+function render(refocus){
+ S.forEach((s,k)=>marks[k].setIcon(L.divIcon({className:'',html:`<div class="pin ${k===cur?'on':''}">${k+1}</div>`,iconSize:[30,30],iconAnchor:[15,15]})));
+ const s=S[cur],nx=S[cur+1],d=thNow();
+ $('v-now').innerHTML=`<div class="head"><span>ステップ ${cur+1} / ${S.length}${manual?'':'（時刻で自動）'}</span><span class="clock">タイ時間 ${String(d.getUTCHours()).padStart(2,'0')}:${String(d.getUTCMinutes()).padStart(2,'0')}</span></div>
+ <div class="card cur"><div class="t"><span class="time">${s.t}</span><span class="pl">${s.pl}</span></div>
+ <div id="go">${goBox()}</div>
+ <div class="how">${s.how}</div><div>${s.fares.map(f=>`<span class="fare">${f}</span>`).join('')}</div>
+ ${s.say.map(sayBtn).join('')}${s.note?`<p class="note">${s.note}</p>`:''}
+ <div class="nav"><button class="btn b3" id="prev" ${cur===0?'disabled':''}>◀ 戻る</button><button class="btn b1" id="next">${nx?'着いた！次へ ▶':'おつかれさま'}</button></div>
+ <div class="nav"><a class="btn b2" href="https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(s.q)}" target="_blank" rel="noopener">Googleマップでナビ</a></div></div>
+ ${nx?`<p class="note">次：${nx.t} ${nx.pl}</p>`:''}`;
+ $('prev').onclick=()=>{if(cur>0){cur--;manual=true;save();render(true)}};
+ $('next').onclick=()=>{if(cur<S.length-1){cur++;manual=true;save();render(true);main.scrollTop=0}};
+ $('v-list').innerHTML='<h2>今日の時刻表</h2>'+S.map((s,k)=>`<button class="mini ${k===cur?'on':''} ${k<cur?'done':''}" data-k="${k}"><span class="time">${s.t}</span><span class="pl">${s.pl}</span><span class="f">${s.fares[0]}</span></button>`).join('')+`<button class="btn b3" id="auto" style="width:100%;margin-top:8px">時刻に合わせて自動で選ぶ</button>`;
+ $('auto').onclick=()=>{manual=false;cur=byTime();try{localStorage.removeItem('pty-step')}catch(e){}show('now');render(true)};
+ if(drawMe(),refocus)focus();
+}
+const main=document.querySelector('main');
+$('v-phr').innerHTML='<h2>タップで大きく表示</h2><p class="note">運転手や店員にそのまま画面を見せられます。</p>'+P.map(sayBtn).join('');
+$('v-money').innerHTML=`<h2>予算の目安</h2><table>${M.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}B</td></tr>`).join('')}<tr><td>合計（買い物・飲み代は別）</td><td>約${M.reduce((a,r)=>a+r[1],0)}B</td></tr></table><p class="note">小銭（20B札・10B硬貨）を多めに。ソンテウは降りてから払う。ピンの位置は目安で、数百mずれることがあります。</p>`;
+function show(v){document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));document.querySelectorAll('.tab').forEach(e=>e.classList.toggle('on',e.dataset.v===v));main.scrollTop=0}
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>show(b.dataset.v));
+const Z=$('zoom');
+document.addEventListener('click',e=>{const b=e.target.closest('.say');if(b){const p=ALLP[+b.dataset.p];Z.querySelector('.th').textContent=p[0];Z.querySelector('.kana').textContent=p[1];Z.querySelector('.ja').textContent=p[2];Z.style.display='flex';return}
+ if(e.target.closest('#zoom')){Z.style.display='none';return}
+ const m=e.target.closest('.mini');if(m){cur=+m.dataset.k;manual=true;save();show('now');render(true)}});
+let tt;function toast(t,fn){const x=$('toast');x.textContent=t;x.style.display='block';x.onclick=()=>{x.style.display='none';fn&&fn()};clearTimeout(tt);tt=setTimeout(()=>x.style.display='none',6000)}
+let asked=-1;
+function onPos(p){const first=!me;me=[p.coords.latitude,p.coords.longitude];acc=p.coords.accuracy;chip();drawMe();
+ const g=$('go');if(g)g.innerHTML=goBox();if(first)focus();
+ const s=S[cur];if(cur<S.length-1&&hav(me,[s.lat,s.lng])<120&&asked!==cur){asked=cur;toast(`${s.short}に着きました。タップで次のステップへ ▶`,()=>{cur++;manual=true;save();render(true)})}}
+try{if(navigator.geolocation)navigator.geolocation.watchPosition(onPos,()=>{$('chip').dataset.err='1';chip()},{enableHighAccuracy:true,maximumAge:5000});else{$('chip').dataset.err='1';chip()}}catch(e){$('chip').dataset.err='1';chip()}
+render(true);
+setInterval(()=>{if(!manual)cur=byTime();render(false)},60000);
+}
+</script>
+</body>
+</html>
