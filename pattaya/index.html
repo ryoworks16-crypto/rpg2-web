@@ -62,7 +62,7 @@ button{font-family:inherit;color:inherit}
 .dist b{display:block;font-size:22px;font-weight:900;line-height:1.1}.dist small{font-size:12px;color:var(--mute)}
 .compass{flex:none;width:40px;height:40px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;transition:transform .3s}
 .compass svg{width:20px;height:20px}
-.seg{flex:none;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:0 16px 8px;background:rgba(0,0,0,.25);border-radius:12px;padding:4px}
+.seg{flex:none;display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:0 16px 8px;background:rgba(0,0,0,.25);border-radius:12px;padding:4px}
 .seg button{border:0;background:none;border-radius:9px;min-height:36px;font-size:13px;font-weight:700;color:var(--mute);cursor:pointer}
 .seg button.on{background:rgba(255,255,255,.12);color:var(--ink)}
 #body{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:4px 16px 24px}
@@ -104,6 +104,29 @@ button{font-family:inherit;color:inherit}
 #full .j{font-size:16px;color:#556;margin-top:4px}
 #full .fb{position:absolute;left:16px;right:16px;bottom:calc(var(--sb) + 16px);display:flex;gap:10px}
 #full .fb button{flex:1;min-height:54px;border-radius:16px;border:0;font-size:16px;font-weight:900;cursor:pointer}
+.deal h3{font-size:15px;margin:14px 0 6px}
+.items{display:flex;flex-wrap:wrap;gap:6px}
+.items button{border:1px solid var(--line);background:rgba(255,255,255,.05);border-radius:999px;padding:8px 12px;font-size:14px;font-weight:700;cursor:pointer;min-height:40px}
+.items button.on{background:var(--acc);color:#151b26;border-color:transparent}
+.inrow{display:flex;gap:8px;align-items:end;margin-top:10px}
+.inrow label{flex:1;font-size:12px;color:var(--mute);font-weight:700}
+.inrow input{display:block;width:100%;margin-top:4px;min-height:52px;border-radius:14px;border:1px solid var(--line);background:rgba(0,0,0,.28);color:var(--ink);font:900 22px "Noto Sans JP";text-align:right;padding:0 12px;font-variant-numeric:tabular-nums}
+.plan3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:10px}
+.plan3 button{border:0;border-radius:14px;padding:10px 6px;text-align:center;cursor:pointer;color:#0a1220}
+.plan3 small{display:block;font-size:11px;font-weight:700;opacity:.8}.plan3 b{font-size:22px;font-weight:900;font-variant-numeric:tabular-nums}
+.ladder{font-size:13px;color:var(--mute);margin-top:8px}
+.verdict{margin-top:10px;border-radius:16px;padding:12px 14px;font-weight:700}
+.verdict b{display:block;font-size:18px}
+.v-buy{background:rgba(52,211,153,.18);color:#7ff0c4}.v-go{background:rgba(63,169,245,.16)}.v-walk{background:rgba(255,107,94,.18);color:#ffb0a8}
+.log{display:flex;flex-direction:column;gap:4px;margin-top:8px}
+.log div{display:flex;justify-content:space-between;font-size:14px;padding:6px 10px;border-radius:10px;background:rgba(255,255,255,.04);font-variant-numeric:tabular-nums}
+.log .me2{background:rgba(63,169,245,.12)}
+.stall{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.04);margin-top:4px;font-size:14px}
+.stall.best{outline:2px solid var(--bolt)}
+.stall button{border:0;background:none;color:var(--mute);font-size:18px;cursor:pointer;min-width:36px;min-height:36px}
+.bad{color:var(--red);font-weight:700;font-size:13px;margin-top:8px}
+#full .num{font-size:clamp(80px,26vw,180px);font-weight:900;line-height:1;font-variant-numeric:tabular-nums;color:#0a1220}
+#full .num small{font-size:.35em}
 #loading{position:fixed;inset:0;z-index:60;background:var(--bg);display:grid;place-items:center;font-weight:700;color:var(--mute);transition:opacity .4s}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media(min-width:900px){#sheet{left:16px;right:auto;width:420px;bottom:16px;border-radius:22px;height:calc(100% - 32px - var(--st))!important;border:1px solid var(--line)}#grab i{display:none}#fabs{bottom:24px!important}.maplibregl-ctrl-bottom-right{bottom:0!important}}
@@ -131,17 +154,18 @@ button{font-family:inherit;color:inherit}
     <div class="next" id="next"></div>
   </div>
   <div class="seg" role="tablist">
-    <button class="on" data-p="now">今</button><button data-p="plan">行程</button><button data-p="thai">タイ語</button><button data-p="money">お金</button>
+    <button class="on" data-p="now">今</button><button data-p="plan">行程</button><button data-p="thai">タイ語</button><button data-p="deal">値切り</button><button data-p="money">お金</button>
   </div>
   <div id="body">
     <div class="pane on" id="p-now"></div>
     <div class="pane" id="p-plan"></div>
     <div class="pane" id="p-thai"></div>
+    <div class="pane deal" id="p-deal"></div>
     <div class="pane" id="p-money"></div>
   </div>
 </section>
 
-<div id="full" role="dialog" aria-label="タイ語を見せる"><div class="th thai"></div><div class="k"></div><div class="j"></div>
+<div id="full" role="dialog" aria-label="タイ語を見せる"><div class="num"></div><div class="th thai"></div><div class="k"></div><div class="j"></div>
   <div class="fb"><button id="fSpeak" style="background:#0a1220;color:#fff">音声で読む</button><button id="fClose" style="background:#eef1f5;color:#0a1220">閉じる</button></div></div>
 
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
@@ -163,7 +187,7 @@ const S=[
   how:'パタヤ行きの<b>バス／ロットゥー</b>に手を挙げて乗る。乗る時に「パタヤ・ヌアで降りる」と伝える。<b>スクンビット×ノースパタヤ通りの交差点</b>で降車。',
   say:[['ไปพัทยาไหมครับ','パイ・パッタヤー・マイ・クラップ','パタヤに行きますか？'],['ลงพัทยาเหนือครับ','ロン・パッタヤー・ヌア・クラップ','パタヤ・ヌアで降ります']],
   note:'降車地点の500m・200m手前で通知します。交差点の位置は目安。'},
- {t:'17:45',title:'ソンテウでナイトバザールへ',name:'パタヤ・ナイトバザール',lat:12.9370,lng:100.8858,m:'song',fare:['10〜20B','値切り前提'],stay:'18:00〜19:30',alert:true,
+ {t:'17:45',title:'ソンテウでナイトバザールへ',name:'パタヤ・ナイトバザール',lat:12.9370,lng:100.8858,m:'song',fare:['10〜20B','値切り前提'],stay:'18:00〜19:30',alert:true,deal:true,
   how:'交差点から海方向へ行く<b>青いソンテウ</b>に乗りビーチロードを南下。セントラル付近で<b>天井のブザー</b>を押して降り、セカンドロード側へ徒歩数分。料金は降りてから助手席の窓越しに。',
   say:[['ไปไนท์บาซาร์ครับ','パイ・ナイ・バーサー・クラップ','ナイトバザールへ'],['เท่าไหร่ครับ','タオライ・クラップ','いくらですか？'],['ลดได้ไหมครับ','ロット・ダイ・マイ・クラップ','まけてもらえますか？']],
   note:'<span class="warn">注意</span> セカンドロードは中心部で北行き一方通行。値切りは提示額の6〜7割から。最近は閑散・一部休業との口コミもあり。'},
@@ -334,7 +358,7 @@ function renderNext(){const s=target();let dist='',sub='';
 function renderNow(){const s=target(),nx=S[cur+1];
  $('p-now').innerHTML=`<div class="card"><div class="h"><span class="tm">${s.t}</span><span class="tt">${s.title}</span></div>
  <div class="do">${s.how}</div><div class="chips"><span class="chip" style="color:${C[s.m]}">${MN[s.m]}</span>${s.fare.map(f=>`<span class="chip y">${f}</span>`).join('')}${s.stay?`<span class="chip">${s.stay}</span>`:''}</div>
- ${s.say.map(p=>phBtn(pid(p))).join('')}${s.note?`<p class="note">${s.note}</p>`:''}
+ ${s.deal?'<div class="row"><button class="btn b3" data-pane="deal">値切りアシスタントを開く</button></div>':''}${s.say.map(p=>phBtn(pid(p))).join('')}${s.note?`<p class="note">${s.note}</p>`:''}
  <div class="row"><button class="btn b2" id="bPrev" ${cur===0?'disabled':''} aria-label="前のステップ">◀</button><button class="btn b1" id="bNext">${nx?'着いた！次へ':'おつかれさまでした'}</button></div>
  <div class="row"><a class="btn b2" style="flex:1" href="https://www.google.com/maps/dir/?api=1&destination=${s.lat},${s.lng}" target="_blank" rel="noopener">Googleマップで開く</a>${s.m==='bolt'?'<a class="btn b3" href="https://bolt.eu/" target="_blank" rel="noopener">Bolt</a>':''}</div></div>
  ${nx?`<p class="note" style="margin-left:4px">次は ${nx.t}「${nx.title}」</p>`:''}`;
@@ -354,18 +378,76 @@ function renderAll(){renderNext();renderNow();renderPlan();updateMap(false)}
 function go(k){if(k<0||k>=S.length)return;cur=k;save();renderAll();renderPlan();showPane('now');if(snapI===0)setSnap(1);setFollow(false);frame();$('body').scrollTop=0}
 function showPane(p){document.querySelectorAll('.pane').forEach(e=>e.classList.toggle('on',e.id==='p-'+p));document.querySelectorAll('.seg button').forEach(b=>b.classList.toggle('on',b.dataset.p===p));$('body').scrollTop=0;if(snapI===0)setSnap(1)}
 document.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>showPane(b.dataset.p));
-document.addEventListener('click',e=>{const p=e.target.closest('[data-ph]');if(p){showPh(+p.dataset.ph);return}const g=e.target.closest('[data-go]');if(g)go(+g.dataset.go)});
+document.addEventListener('click',e=>{const dp=e.target.closest('[data-pane]');if(dp){showPane(dp.dataset.pane);return}const p=e.target.closest('[data-ph]');if(p){showPh(+p.dataset.ph);return}const g=e.target.closest('[data-go]');if(g)go(+g.dataset.go)});
 
 /* ---------- タイ語全画面 ---------- */
 let wake=null,curPh=null;
-async function showPh(i){curPh=PH[i];const f=$('full');f.querySelector('.th').textContent=curPh[0];f.querySelector('.k').textContent=curPh[1];f.querySelector('.j').textContent=curPh[2];f.classList.add('on');
+async function showPh(i,num){curPh=typeof i==='number'?PH[i]:i;const f=$('full');f.querySelector('.num').innerHTML=num?`${num}<small>B</small>`:'';f.querySelector('.num').style.display=num?'block':'none';f.querySelector('.th').textContent=curPh[0];f.querySelector('.k').textContent=curPh[1];f.querySelector('.j').textContent=curPh[2];f.classList.add('on');
  try{wake=await navigator.wakeLock.request('screen')}catch(e){}}
 $('fClose').onclick=()=>{$('full').classList.remove('on');try{wake&&wake.release()}catch(e){}wake=null};
 $('fSpeak').onclick=()=>{try{const u=new SpeechSynthesisUtterance(curPh[0]);u.lang='th-TH';u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){flash('この端末では音声読み上げが使えません')}};
 
+/* ---------- 値切り ---------- */
+const ITEMS=[{n:'Tシャツ',lo:100,hi:150,b3:200},{n:'ショートパンツ',lo:150,hi:250},{n:'象柄パンツ',lo:100,hi:180,est:1},{n:'ワンピース',lo:150,hi:300},{n:'バッグ',lo:200,hi:400},{n:'サングラス',lo:100,hi:200,est:1},{n:'サンダル',lo:150,hi:250,est:1},{n:'小物',lo:20,hi:80},{n:'腕時計',lo:300,hi:600,est:1},{n:'電子小物',lo:50,hi:200},{n:'その他',lo:0,hi:0}];
+const DP=[['ลดได้ไหมครับ','ロット・ダイ・マイ・クラップ','まけてもらえますか？'],['แพงไปครับ','ペーン・パイ・クラップ','高すぎます'],['ราคาสุดท้ายเท่าไหร่ครับ','ラーカー・スットターイ・タオライ・クラップ','最終価格はいくら？'],['ซื้อสองชิ้น ลดได้ไหมครับ','スー・ソーン・チン・ロット・ダイ・マイ・クラップ','2つ買うからまけて'],['ร้านโน้นถูกกว่าครับ','ラーン・ノーン・トゥーク・クワー・クラップ','あっちの店のほうが安い'],['ขอคิดก่อนนะครับ','コー・キット・ゴーン・ナ・クラップ','ちょっと考えます'],['มีเงินแค่นี้ครับ','ミー・ングン・ケー・ニー・クラップ','これだけしか持ってない'],['เอาครับ','アオ・クラップ','買います']];
+const D=store.get('deal',{it:0,ask:'',qty:1,log:[],stalls:{}});
+const r10=v=>Math.max(10,Math.round(v/10)*10);
+function thaiNum(n){n=Math.round(n);if(n<=0)return['ศูนย์','スーン'];const dt=['','หนึ่ง','สอง','สาม','สี่','ห้า','หก','เจ็ด','แปด','เก้า'],dk=['','ヌン','ソーン','サーム','シー','ハー','ホック','ジェット','ペート','ガオ'];
+ let t='',k=[];const th=Math.floor(n/1000)%10,h=Math.floor(n/100)%10,te=Math.floor(n/10)%10,o=n%10;
+ if(n>=10000){const tt=Math.floor(n/10000);t+=dt[tt]+'หมื่น';k.push(dk[tt]+'ムーン')}
+ if(th){t+=dt[th]+'พัน';k.push(dk[th]+'パン')}if(h){t+=dt[h]+'ร้อย';k.push(dk[h]+'ローイ')}
+ if(te){t+=(te===2?'ยี่':te===1?'':dt[te])+'สิบ';k.push((te===2?'イー':te===1?'':dk[te])+'シップ')}
+ if(o){const e=o===1&&n>10;t+=e?'เอ็ด':dt[o];k.push(e?'エット':dk[o])}
+ return[t,k.join('・')]}
+const sayPrice=v=>{const[t,k]=thaiNum(v);return[`${t}บาท ได้ไหมครับ`,`${k}・バート・ダイ・マイ・クラップ`,`${v}バーツでどうですか？`]};
+function plan(){const it=ITEMS[D.it],ask=+D.ask||0,q=Math.max(1,+D.qty||1);if(!ask)return null;
+ let lo=it.lo*q,hi=it.hi*q;if(it.b3&&q>=3){lo=Math.round(it.b3/3*q*.9);hi=Math.round(it.b3/3*q*1.15)}
+ if(!it.hi){lo=ask*.45;hi=ask*.65}
+ const target=r10(Math.min((lo+hi)/2,ask*.7)),max=r10(Math.min(hi,ask*.8)),first=r10(Math.max(Math.min(ask*.38,target*.75),lo*.8));
+ const steps=[first];let v=first;while(steps.length<4){v=r10(v+(max-v)*.45);if(v>=max||v===steps[steps.length-1])break;steps.push(v)}
+ return{ask,q,lo:r10(lo),hi:r10(hi),target:Math.max(first,target),max:Math.max(first,max),first,steps,rip:it.hi&&ask>hi*2}}
+function verdict(p){const L=D.log;if(!L.length)return{c:'v-go',t:`まず ${p.first}B と言ってみる`,s:'笑顔で。高いと言われたら下の「店の額」に記録',next:p.first};
+ const sh=[...L].reverse().find(x=>x.w==='s'),my=[...L].reverse().find(x=>x.w==='m');const sv=sh?sh.v:p.ask;
+ if(sv<=p.target)return{c:'v-buy',t:`買い！ ${sv}Bは目標以下`,s:'「アオ・クラップ（買います）」でOK',next:null,buy:sv};
+ const rounds=L.filter(x=>x.w==='s').length;
+ if(sv>p.max&&rounds>=3)return{c:'v-walk',t:'立ち去るフリをする',s:`店は${sv}Bから下げない。「考えます」と言って離れると呼び戻されることが多い。戻らなければ他の店へ`,next:null,walk:1};
+ let nx=my?r10(my.v+(sv-my.v)*.3):p.first;nx=Math.min(nx,p.max);if(my&&nx<=my.v)nx=Math.min(p.max,my.v+10);
+ if(sv<=p.max)return{c:'v-go',t:`あと一押し：${nx}B`,s:`店の${sv}Bは上限以内。粘って${nx}B、だめなら${sv}Bで買ってOK`,next:nx,buy:sv};
+ return{c:'v-go',t:`次は ${nx}B と言う`,s:`店の${sv}Bはまだ上限（${p.max}B）超え`,next:nx}}
+function renderDeal(){const p=plan(),it=ITEMS[D.it],st=D.stalls[it.n]||[];const best=st.length?Math.min(...st.map(x=>x.v)):null;const v=p&&verdict(p);
+ $('p-deal').innerHTML=`<h3 style="margin-top:2px">何を買う？</h3><div class="items">${ITEMS.map((x,i)=>`<button data-it="${i}" class="${i===D.it?'on':''}">${x.n}</button>`).join('')}</div>
+ ${it.hi?`<p class="note" style="margin-top:6px">相場（値切り後）：1個 ${it.lo}〜${it.hi}B${it.b3?'・3枚で約'+it.b3+'B':''}${it.est?'（推定）':''}</p>`:''}
+ <div class="inrow"><label>店の言い値（合計）<input id="dAsk" inputmode="numeric" pattern="[0-9]*" placeholder="例 350" value="${D.ask}"></label><label style="flex:0 0 92px">個数<input id="dQty" inputmode="numeric" pattern="[0-9]*" value="${D.qty}"></label></div>
+ ${p?`${p.rip?'<p class="bad">言い値が相場の2倍以上。ぼったくり気味なので強気でOK、他の店も見る価値あり</p>':''}
+ <div class="plan3"><button style="background:#3fa9f5" data-say="${p.first}"><small>最初に言う</small><b>${p.first}</b></button><button style="background:#ffd23f" data-say="${p.target}"><small>目標</small><b>${p.target}</b></button><button style="background:#ff8a7f" data-say="${p.max}"><small>上限（超えたら去る）</small><b>${p.max}</b></button></div>
+ <p class="ladder">歩み寄りの目安：${p.steps.join(' → ')}B ／ 相場 ${p.lo}〜${p.hi}B。数字をタップすると店員に見せる画面が出ます。</p>
+ <div class="verdict ${v.c}"><b>${v.t}</b>${v.s}</div>
+ <div class="row">${v.next?`<button class="btn b3" data-say="${v.next}">${v.next}B を見せる</button>`:''}${v.walk?`<button class="btn b2" style="flex:1" data-ph="${pid(DP[5])}">「考えます」を見せる</button>`:''}${v.buy?`<button class="btn b1" id="dBuy" data-v="${v.buy}">${v.buy}Bで買った</button>`:''}</div>
+ <h3>交渉ログ</h3><div class="inrow"><label>店が言った額<input id="dShop" inputmode="numeric" pattern="[0-9]*" placeholder="例 250"></label><button class="btn b2" id="dAddS" style="flex:0 0 auto">記録</button></div>
+ <div class="row" style="margin-top:6px"><button class="btn b2" id="dAddM" style="flex:1" ${v.next?'':'disabled'}>自分が${v.next||'-'}Bと言った</button><button class="btn b2" id="dReset">やり直し</button></div>
+ <div class="log">${D.log.map(x=>`<div class="${x.w==='m'?'me2':''}"><span>${x.w==='m'?'自分':'店'}</span><b>${x.v}B</b></div>`).join('')}</div>`:'<p class="note">言い値を入れると、最初に言う額・目標・上限を計算します。</p>'}
+ <h3>店くらべ（${it.n}）</h3><div class="inrow"><label>店の目印<input id="sName" style="font-size:16px;text-align:left" placeholder="例 入口の青い店"></label><label style="flex:0 0 96px">最終額<input id="sVal" inputmode="numeric" pattern="[0-9]*"></label><button class="btn b2" id="sAdd" style="flex:0 0 auto">保存</button></div>
+ ${st.map((x,i)=>`<div class="stall ${x.v===best?'best':''}"><span>${esc(x.n)}${x.v===best?' ・最安':''}</span><span><b>${x.v}B</b><button data-del="${i}" aria-label="削除">×</button></span></div>`).join('')}
+ <h3>値切りフレーズ</h3>${DP.map(x=>phBtn(pid(x))).join('')}
+ <h3>コツ</h3><p class="note" style="margin-top:0">・まず一周して同じ品の値段を比べる　・複数買いでまとめて値引き　・終始笑顔で、怒らない　・目標額ぶんの小額紙幣だけ別ポケットに（大きい札は見せない）　・上限を超えたら本当に立ち去る。呼び戻されることが多い　・閉店（22〜23時）前は下がりやすい</p>`;
+ const sv=()=>store.set('deal',D);const q=id=>$(id);
+ $('p-deal').querySelectorAll('[data-it]').forEach(b=>b.onclick=()=>{D.it=+b.dataset.it;D.log=[];sv();renderDeal()});
+ q('dAsk').onchange=e=>{D.ask=e.target.value.replace(/\D/g,'');D.log=[];sv();renderDeal()};
+ q('dQty').onchange=e=>{D.qty=Math.max(1,+e.target.value.replace(/\D/g,'')||1);D.log=[];sv();renderDeal()};
+ if(p){q('dAddS').onclick=()=>{const x=+q('dShop').value.replace(/\D/g,'');if(x){D.log.push({w:'s',v:x});sv();renderDeal()}};
+  q('dAddM').onclick=()=>{if(v.next){D.log.push({w:'m',v:v.next});sv();renderDeal()}};
+  q('dReset').onclick=()=>{D.log=[];sv();renderDeal()};
+  const bb=q('dBuy');if(bb)bb.onclick=()=>{paid.x=String((+paid.x||0)+(+bb.dataset.v));store.set('paid',paid);(D.stalls[it.n]=D.stalls[it.n]||[]).push({n:'購入済み',v:+bb.dataset.v});D.log=[];D.ask='';sv();renderMoney();renderDeal();flash(`${it.n}を${bb.dataset.v}Bで購入。お金タブに記録しました`)}}
+ q('sAdd').onclick=()=>{const n=q('sName').value.trim()||'店'+(st.length+1),x=+q('sVal').value.replace(/\D/g,'');if(x){(D.stalls[it.n]=D.stalls[it.n]||[]).push({n,v:x});sv();renderDeal()}};
+ $('p-deal').querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{st.splice(+b.dataset.del,1);sv();renderDeal()});
+}
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+DP.forEach(pid);
+document.addEventListener('click',e=>{const b=e.target.closest('[data-say]');if(b){const v=+b.dataset.say;showPh(sayPrice(v),v)}});
+
 /* ---------- 時計 ---------- */
 function tick(){const d=thNow();$('clock').textContent=`タイ ${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}`;renderNext()}
-renderThai();renderMoney();renderAll();tick();setInterval(tick,30000);
+renderThai();renderMoney();renderDeal();renderAll();tick();setInterval(tick,30000);
 initMap(0);
 }
 </script>
